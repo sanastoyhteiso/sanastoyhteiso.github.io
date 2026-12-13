@@ -63,6 +63,7 @@ function search(q){
   $('list').innerHTML=deck.filter(w=>w.slice(0,2).some(v=>v.toLowerCase().includes(q.trim().toLowerCase()))).map(pair).join('')||'Ничего не найдено'
 }
 function draw(){
+  scheduleFit()
   stopAudio()
   const box=$('box')
   box.classList.remove('study')
@@ -195,6 +196,7 @@ function example(open){
   return `<div class="example">${text}<br><span class="muted">${open?escapeText(pair[1-side]):hint}</span></div>`
 }
 function reveal(){
+  scheduleFit()
   $('answers').innerHTML=`<h2>${escapeText(current[1-side])}</h2>${example(true)}<div class="row center"><button onclick="mark(false)">↻ Повторить</button><button class="good" onclick="mark(true)">✓ Знаю</button></div>`
 }
 function mark(ok){
@@ -204,6 +206,7 @@ function mark(ok){
   if(!page)draw()
 }
 function feedback(ok,v){
+  scheduleFit()
   $('answers').innerHTML=`<p class="${ok?'good':'bad'}">${ok?'Правильно!':'Ваш ответ — '+escapeText(v)}</p><h2>${escapeText(current[1-side])}</h2><button class="primary" onclick="draw()">Далее →</button>`
   mark(ok)
 }
@@ -260,3 +263,37 @@ try{
     catch(e){$('status').textContent=e.code==='auth/unauthorized-domain'?'Этот адрес не подключён к Firebase.':'Вход не выполнен. Разрешите всплывающие окна и попробуйте снова.'}
   }
 }catch(e){console.error(e);$('status').textContent='Не удалось загрузить Firebase. Проверьте подключение и обновите страницу.'}
+
+// Fit actual glyphs, not character counts. Keep phrases on natural word boundaries.
+function fitPrompt(){
+  const word=$('box').querySelector('.word')
+  if(!word||!word.clientWidth)return
+  const style=getComputedStyle(word)
+  const width=word.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)
+  const parts=word.textContent.trim().split(/\s+/)
+  const lines=parts.length===1?1:parts.length>5?3:2
+  const min=innerHeight<370?16:18
+  let low=min,high=Math.round(Math.min(width*.27,innerHeight*.135,158))
+  if(parts.length>1)high=Math.min(high,Math.round(width*.14))
+  word.style.overflowWrap='normal'
+  const measure=document.createRange()
+  measure.selectNodeContents(word)
+  // Integer sizes prevent rounding differences across Safari and Chrome.
+  while(low<high){
+    const size=Math.ceil((low+high)/2)
+    word.style.fontSize=size+'px'
+    const tooTall=word.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)>size*1.09*lines+1
+    const tooWide=Array.from(measure.getClientRects()).some(r=>r.width>width*.97)
+    if(tooTall||tooWide||word.scrollWidth>word.clientWidth||$('app').offsetHeight>innerHeight)high=size-1
+    else low=size
+  }
+  word.style.fontSize=low+'px'
+  word.style.removeProperty('overflow-wrap')
+}
+let fitFrame
+function scheduleFit(){
+  cancelAnimationFrame(fitFrame)
+  fitFrame=requestAnimationFrame(fitPrompt)
+}
+window.addEventListener('resize',scheduleFit)
+document.fonts?.ready.then(scheduleFit)

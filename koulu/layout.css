@@ -167,3 +167,69 @@
   #box #answers .grid{margin:2px 0}
   #box #answers .grid button{font-size:12px;padding:3px}
 }
+
+/* The prompt uses the whole width of its column, including in quizzes. */
+#box .card .word{
+  width:100%; min-width:0; line-height:1.09; letter-spacing:-.035em;
+  text-wrap:balance; overflow-wrap:anywhere; font-kerning:normal
+}
+#box .card #answers input{font-size:clamp(17px,2.4vw,24px);width:100%;text-align:center}
+#box .card #answers .grid{width:100%;max-width:none}
+@media (orientation:portrait) and (max-width:999px), (max-width:519px){
+  #box:not(.study):has(.word){
+    display:flex;flex-direction:column;flex:1;min-width:0;margin-bottom:10px
+  }
+  #box:not(.study) .card:has(.word){
+    display:flex;flex-direction:column;flex:1;justify-content:space-evenly;min-width:0
+  }
+  #box:not(.study) .card .word{margin:auto 0;padding:12px 0}
+  #box:not(.study) #answers{margin:0;width:100%;min-width:0}
+  #box:not(.study) #answers .primary{width:100%}
+  #box #answers .grid{margin:clamp(8px,2vh,22px) 0 0;gap:clamp(7px,2vw,14px)}
+  #box #answers .grid button:not(.listen){
+    font-size:clamp(16px,2.1vw,22px);min-height:clamp(52px,9dvh,106px);
+    padding:10px 6px;line-height:1.2;text-wrap:balance
+  }
+  #box #answers .grid:has(.voiceOption) button:not(.listen){min-height:clamp(44px,6.6dvh,82px)}
+  #box #answers form input{height:clamp(54px,8dvh,90px)}
+  #box #answers .example{margin-top:auto}
+  #box.study .card .word{margin:auto 0 14px;padding-top:10px}
+  #box.study .card #answers{flex:0 1 auto;min-height:46%;justify-content:space-evenly}
+  #box.study .card #answers .example{margin:12px 0}
+  #box.study .card #answers .row,#box.study .card #answers .primary{margin-top:0}
+  #box.study .card{justify-content:space-evenly}
+  #box.study .card .word{margin-top:0}
+  #box:not(.study) #answers p{font-size:clamp(16px,2.4vw,22px)}
+}
+@media (max-width:699px) and (max-height:740px){
+  #box #answers .grid button:not(.listen){font-size:14px;min-height:44px;padding:6px}
+  #box #answers .grid:has(.voiceOption) button:not(.listen){min-height:40px}
+  #box.study .card .word{margin-bottom:6px;padding-top:4px}
+  #box.study .card #answers{min-height:0}
+  #box.study .card #answers .example{margin:5px 0}
+}
+@media (min-width:520px) and (orientation:landscape), (min-width:1000px){
+  #box .card .word,#box.study .card .word{padding-inline:1% 4%}
+}
+@media (min-width:700px) and (min-height:680px){
+  #box #answers .grid button:not(.listen){min-height:clamp(64px,9vh,100px);font-size:clamp(16px,1.35vw,22px)}
+}
+#box .card .word{flex-shrink:0}
+@media (max-width:699px) and (max-height:740px){
+  #box.study .card .word{padding-bottom:0}
+}
+@media (max-width:500px) and (max-height:740px){
+  #box:not(.study) .card .word{padding:5px 0}
+  #box:not(.study) #answers .grid{margin-top:5px;gap:5px}
+  #box:not(.study) #answers .grid:has(.voiceOption){grid-template-columns:repeat(2,minmax(0,1fr))}
+  #box:not(.study) .voiceOption{flex-direction:column;gap:2px}
+  #box:not(.study) .voiceOption button.listen{width:34px;height:34px;min-height:34px;padding:4px}
+}
+@media (max-width:500px) and (max-height:620px){
+  #app main:has(#mode:not([hidden])){padding-top:4px}
+  #mode button{padding:7px 3px}
+  #box:not(.study):has(.word){margin:4px 0}
+  #box:not(.study) .track{height:4px;margin:2px 0}
+  #box:not(.study) #answers p{font-size:14px;margin:2px 0}
+  #box:not(.study) .grid button:not(.listen){font-size:13px;padding:4px}
+}
