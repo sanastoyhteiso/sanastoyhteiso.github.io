@@ -1,0 +1,43 @@
+#app{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+#app header{padding:10px 0}
+.top{display:flex;align-items:center;justify-content:space-between;margin:auto;max-width:920px;padding:0 16px}
+#progress{display:grid;gap:4px;text-align:right;font-size:15px}
+#meter{width:100%;height:8px;accent-color:#8861df}
+#sync{font-size:12px;padding:2px 0;justify-content:end}
+#tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:safe center;overflow-x:auto;flex-wrap:nowrap;background:white;max-width:none;height:auto;gap:4px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #24194012}
+.dark #tabs{background:#262336}
+#tabs button{flex:1 0 64px;max-width:145px;flex-direction:column;gap:4px;padding:7px 4px;font-size:13px}
+#tabs svg{width:22px;height:22px}
+#mode{margin:0 0 10px;display:flex;gap:4px}
+#mode button{flex:1;padding:10px 4px}
+main{padding-top:18px;max-width:880px}
+#settings .themes{justify-content:center}
+#settings button{margin:6px auto}
+#settings{text-align:center}
+.pair .done{color:#338461}
+.dark .done{color:#83dfa6}
+@media(max-width:760px),(max-height:740px){
+main{padding-top:10px;padding-bottom:0}
+#app header{padding:5px 0}
+strong{font-size:25px}
+strong img{width:34px;height:34px}
+#box{margin:10px 0;padding:12px}
+#box .track{margin:6px 0 10px}
+#box .word{font-size:clamp(21px,5.6vw,32px);margin:14px 0}
+#box h2{font-size:20px;margin:12px 0;overflow-wrap:anywhere}
+#box .primary{margin:14px auto 4px;padding:13px 22px}
+#box .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px auto 0}
+#box .grid button{overflow-wrap:anywhere;padding:10px 5px;min-height:48px}
+#mode button{font-size:13px}
+#box small{font-size:10px;text-align:center;letter-spacing:1px}
+#topic{max-width:65%;flex:1}
+#tabs button{font-size:12px}
+}
+@media(max-height:620px){
+#box .word{margin:6px 0}
+#box .circle{padding:7px}
+#box .track{margin:3px 0}
+#box{margin:5px 0;padding:8px}
+#mode{margin-bottom:5px}
+#box .grid button{min-height:42px}
+}
