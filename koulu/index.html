@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest">
+<!doctype html><html lang="ru" data-build="2026121305"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest?v=clear5">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="icon" href="logo.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -28,7 +28,7 @@
 #sound.playing{background:#ffda75;color:#342451}
 #account{overflow-wrap:anywhere;min-width:0}
 </style>
-<link rel="stylesheet" href="mobile.css?v=home4"><div id="themeBar" class="themes" role="group" aria-label="Тема оформления"><button aria-label="Светлая тема" title="Светлая тема" onclick="theme('light')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button aria-label="Тёмная тема" title="Тёмная тема" onclick="theme('dark')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></button></div>
+<link rel="stylesheet" href="mobile.css?v=clear5"><div id="themeBar" class="themes" role="group" aria-label="Тема оформления"><button aria-label="Светлая тема" title="Светлая тема" onclick="theme('light')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button aria-label="Тёмная тема" title="Тёмная тема" onclick="theme('dark')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></button></div>
 <script>
 function theme(value){
  const dark=value==='dark'
@@ -40,6 +40,27 @@ function theme(value){
 theme(localStorage.getItem('koulu-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))
 </script>
 <div id="gate"><div class="hero"><strong><img width="42" height="42" style="border-radius:11px" src="logo.svg" alt="">Koulu</strong><p>Финский для педагогов</p></div><div class="panel card"><h2>Мой личный словарь</h2><p>Войдите через Google, чтобы сохранять свои слова и прогресс в профиле Koulu.</p><button id="login" class="primary" disabled>Войти через Google</button><p id="status" role="status">Загрузка…</p></div></div><div id="app" hidden><header><div class="top"><a class="home" href="./" aria-label="Koulu — на главную и обновить"><strong><img width="42" height="42" style="border-radius:11px" src="logo.svg" alt="">Koulu</strong></a><div id="themeSlot"></div></div></header><nav id="tabs" aria-label="Учёба"></nav>
-<main><div id="progress"><b id="count"></b><progress id="meter" aria-labelledby="count" max="1"></progress><button id="sync" class="bare" onclick="syncNow()"></button></div><div class="row center" id="mode"></div><div class="row"><select aria-label="Тема" id="topic" onchange="start()"></select><button class="soft" onclick="side=1-side;start()" id="direction"></button></div><section class="panel" id="box"></section></main><dialog id="settings"><button class="bare" onclick="this.parentElement.close()">Закрыть ×</button><button onclick="reviewKnown()">Выученные слова</button><p id="account" class="muted"></p><button onclick="auth.signOut()">Выйти</button></dialog></div>
+<main><button hidden id="refresh" class="soft">Доступна новая версия · Обновить</button><div id="progress"><b id="count"></b><progress id="meter" aria-labelledby="count" max="1"></progress><button id="sync" class="bare" onclick="syncNow()"></button></div><div class="row center" id="mode"></div><div class="row"><select aria-label="Тема" id="topic" onchange="start()"></select><button class="soft" onclick="side=1-side;start()" id="direction"></button></div><section class="panel" id="box"></section></main><dialog id="settings"><button class="bare" onclick="this.parentElement.close()">Закрыть ×</button><button onclick="reviewKnown()">Выученные слова</button><p id="account" class="muted"></p><button onclick="auth.signOut()">Выйти</button></dialog></div>
 <dialog id="editor"><form id="form"><div class="row"><h2>Новое слово</h2><button class="bare" type="button" onclick="editor.close()">✕</button></div><label>По-фински<input required maxlength="100" name="fi"></label><label>По-русски<input required maxlength="100" name="ru"></label><p>Сохранится в разделе «Мои слова».</p><button class="primary">Добавить в словарь</button></form></dialog>
-<script src="../config.js"></script><script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script><script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script><script src="words.js?v=subjects1"></script><script src="progress.js?v=cloud1"></script><script src="app.js?v=study3"></script></html>
+<script src="../config.js"></script><script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script><script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script><script src="words.js?v=subjects1"></script><script src="progress.js?v=cloud1"></script><script src="app.js?v=study3"></script><script>
+const refresh=document.getElementById('refresh')
+function freshHome(){
+  return './?refresh='+Date.now()
+}
+const homeLink=document.querySelector('.home')
+homeLink.addEventListener('click',()=>{homeLink.href=freshHome()})
+refresh.onclick=()=>location.replace(freshHome())
+let lastCheck=0
+async function checkRelease(){
+  if(document.hidden||Date.now()-lastCheck<30000)return
+  lastCheck=Date.now()
+  try{
+    const response=await fetch('./index.html?check='+Math.floor(lastCheck/60000),{cache:'no-store'})
+    if(!response.ok)return
+    const version=(await response.text()).match(/<html[^>]+data-build="([0-9]+)"/)
+    if(version&&Number(version[1])>Number(document.documentElement.dataset.build))refresh.hidden=false
+  }catch{/* Keep the current lesson available offline. */}
+}
+addEventListener('pageshow',checkRelease)
+document.addEventListener('visibilitychange',checkRelease)
+</script></html>

@@ -63,3 +63,10 @@ strong img{width:34px;height:34px}
 .home{color:inherit;text-decoration:none}
 .home::after{content:"";position:absolute;inset:0}
 #themeSlot{position:relative}
+/* Keep controls below the iOS status bar in standalone mode. */
+#app header{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+body > #themeBar{padding-top:calc(8px + env(safe-area-inset-top,0px))}
+#refresh{width:100%;margin-bottom:10px}
+@media(max-width:760px),(max-height:740px){
+  #app header{padding-top:calc(7px + env(safe-area-inset-top,0px))}
+}
