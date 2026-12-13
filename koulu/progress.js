@@ -1,6 +1,10 @@
+const endpoint='https://koulu-progress.velardream.workers.dev/sync'
 let profile
+function vocabulary(){
+  return [...base,...data.words.filter(w=>!base.some(b=>b[0]===w[0]))]
+}
 function counters(){
-  const total=base.length+data.words.length
+  const total=vocabulary().length
   $('count').textContent='Выучено '+data.known.length+' из '+total
   $('meter').value=data.known.length/total
 }
@@ -43,7 +47,32 @@ function prepare(user){
   }
   persist()
 }
-function syncNow(){
-  $('sync').textContent='На устройстве'
-  $('sync').disabled=true
+async function syncNow(){
+  const ctx=profile
+  if(!ctx||ctx.busy)return
+  ctx.busy=true
+  $('sync').textContent='Синхронизация…'
+  try{
+    do{
+      const batch=data.queue.slice(0,30)
+      const token=await ctx.user.getIdToken()
+      if(ctx!==profile)return
+      const res=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(batch),signal:AbortSignal.timeout?.(10000)})
+      if(!res.ok)throw Error()
+      const rows=await res.json()
+      if(ctx!==profile)return
+      data.queue=data.queue.filter(r=>!batch.includes(r))
+      const before=JSON.stringify([data.words,data.known.slice().sort(),data.repeat.slice().sort(),data.stars.slice().sort()])
+      for(const row of rows)applyRow(row)
+      for(const row of data.queue)applyRow(row)
+      persist()
+      if(!$('app').hidden&&before!==JSON.stringify([data.words,data.known.slice().sort(),data.repeat.slice().sort(),data.stars.slice().sort()]))start()
+    }while(data.queue.length)
+    $('sync').textContent='✓ В облаке'
+  }catch{
+    if(ctx===profile)$('sync').textContent='Только здесь · Повторить'
+  }finally{ctx.busy=false}
 }
+addEventListener('online',syncNow)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()})
+setInterval(()=>{if(!document.hidden)syncNow()},60000)

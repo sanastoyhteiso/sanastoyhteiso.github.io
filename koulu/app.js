@@ -28,9 +28,9 @@ function start(p=page,t=test){
   $('mode').hidden=p!==1
   $('mode').innerHTML=['1 из 4','Да / Нет','Написать'].map((n,i)=>`<button class="${i===t?'active':''}" onclick="start(1,${i})">${n}</button>`).join('')
   $('direction').textContent=side?'RU ⇄ FI':'FI ⇄ RU'
-  all=[...base,...data.words]
+  all=vocabulary()
   const g=$('topic').value
-  deck=all.filter(w=>g==='Все темы'||g===w[2]||(g==='Избранное'&&data.stars.includes(w[0]))||(g==='Повторить'&&data.repeat.includes(w[0])))
+  deck=all.filter(w=>g==='Все темы'||g===w[2]||(g==='Мои слова'&&data.words.some(x=>x[0]===w[0]))||(g==='Избранное'&&data.stars.includes(w[0]))||(g==='Повторить'&&data.repeat.includes(w[0])))
   if(g==='Выученные')deck=all.filter(w=>data.known.includes(w[0]))
   const total=deck.length
   if(p!==2&&g!=='Выученные')deck=deck.filter(w=>!data.known.includes(w[0]))
@@ -90,7 +90,7 @@ function draw(){
     }
     return
   }
-  const wrong=[...new Set(shuffle(all.filter(w=>normal(w[side])!==normal(current[side]))).map(w=>w[1-side]).filter(v=>normal(v)!==normal(back)))]
+  const wrong=[...new Set(shuffle(all.filter(w=>normal(w[side])!==normal(current[side]))).sort((a,b)=>Number(b[2]===current[2])-Number(a[2]===current[2])).map(w=>w[1-side]).filter(v=>normal(v)!==normal(back)))]
   const option=Math.random()<.5?back:wrong[0]
   a.innerHTML=(test?`<h2>${escapeText(option)}</h2>`:'<p>Выберите перевод</p>')+'<div class="grid"></div>'
   const labels=test?['Верно','Неверно']:shuffle([back,...wrong.slice(0,3)])
@@ -173,16 +173,23 @@ function session(user){
   $('gate').hidden=!!user
   $('status').textContent=''
   key=data=deck=all=current=missed=null
-  if(!user)return
+  if(!user){$('login').disabled=false;return}
   key='koulu-v1-'+user.uid
   data=JSON.parse(localStorage.getItem(key))||{words:[],repeat:[],stars:[]}
   prepare(user)
   $('account').textContent=user.email
   $('topic').selectedIndex=0
   side=0
-  start(0,0)
-  $('app').hidden=false
-  syncNow()
+  const initial=profile
+  $('status').textContent='Загружаем прогресс…'
+  $('gate').hidden=false
+  $('login').disabled=true
+  syncNow().then(()=>{
+    if(initial!==profile)return
+    start(0,0)
+    $('app').hidden=false
+    $('gate').hidden=true
+  })
 }
 try{
   firebase.initializeApp(window.RS_FIREBASE_CONFIG)

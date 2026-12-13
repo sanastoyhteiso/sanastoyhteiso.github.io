@@ -1,0 +1,8 @@
+name = "koulu-progress"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+workers_dev = true
+[[d1_databases]]
+binding = "DB"
+database_name = "koulu-progress"
+database_id = "814a1a14-66e4-42c0-a7de-80331420c23a"
