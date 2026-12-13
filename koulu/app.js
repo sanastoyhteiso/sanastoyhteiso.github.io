@@ -20,6 +20,7 @@ function reviewKnown(){
   start(0)
 }
 function start(p=page,t=test){
+  $('box').classList.remove('study')
   page=p
   test=t
   const names=['Карточки','Тесты','Словарь']
@@ -64,6 +65,7 @@ function search(q){
 function draw(){
   stopAudio()
   const box=$('box')
+  box.classList.remove('study')
   if(!deck.length){
     box.innerHTML='<p>Здесь пока нет слов. Выберите другую тему или добавьте слово.</p>'
     return
@@ -88,7 +90,11 @@ function draw(){
   $('sound').parentElement.insertAdjacentHTML('afterend','<div class="muted" id="soundStatus" role="status"></div>')
   const a=$('answers')
   if(!page){
-    a.innerHTML=`<p>${side?'Как это по-фински?':'Как это по-русски?'}</p><button class="primary" onclick="reveal()">Показать перевод</button><button class="bare" style="margin:auto" onclick="mark(false)">Повторить позже →</button>`
+    box.classList.add('study')
+    $('sound').before(document.createElement('span'))
+    a.before($('sound'))
+    box.querySelector('.word').classList.toggle('long',current[side].length>14)
+    a.innerHTML=`${example(false)}<button class="primary" onclick="reveal()">Показать перевод</button><button class="bare" style="margin:auto" onclick="mark(false)">Повторить позже →</button>`
     return
   }
   if(test===2){
@@ -177,8 +183,19 @@ function star(b){
   b.setAttribute('aria-pressed',on)
   change('star',current[0],on?'yes':'no')
 }
+function example(open){
+  const pair=typeof examples==='undefined'?null:examples.get(current[0])
+  if(!pair)return open?'':'<p>Вспомните перевод</p>'
+  const sentence=pair[side]
+  const term=current[side]
+  const pos=sentence.toLowerCase().indexOf(term.toLowerCase())
+  const end=pos+term.length
+  const text=pos<0?escapeText(sentence):escapeText(sentence.slice(0,pos))+'<b>'+escapeText(sentence.slice(pos,end))+'</b>'+escapeText(sentence.slice(end))
+  const hint=side?'Как это по-фински?':'Как это по-русски?'
+  return `<div class="example">${text}<br><span class="muted">${open?escapeText(pair[1-side]):hint}</span></div>`
+}
 function reveal(){
-  $('answers').innerHTML=`<h2>${escapeText(current[1-side])}</h2><div class="row center"><button onclick="mark(false)">↻ Повторить</button><button class="good" onclick="mark(true)">✓ Знаю</button></div>`
+  $('answers').innerHTML=`<h2>${escapeText(current[1-side])}</h2>${example(true)}<div class="row center"><button onclick="mark(false)">↻ Повторить</button><button class="good" onclick="mark(true)">✓ Знаю</button></div>`
 }
 function mark(ok){
   if(!ok)missed.push(current)

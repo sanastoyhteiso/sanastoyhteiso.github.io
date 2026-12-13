@@ -78,3 +78,56 @@ body > #themeBar{padding-top:calc(8px + env(safe-area-inset-top,0px))}
 @media(max-width:500px){
 #box .grid:has(.voiceOption){grid-template-columns:1fr}
 }
+#app{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+main{display:flex;flex-direction:column;width:100%;max-width:620px;flex:1;padding-bottom:0}
+#box.study{display:flex;flex-direction:column;flex:1;margin-bottom:8px;padding:14px}
+.dark #box.study{background:radial-gradient(ellipse at 50% 33%,#332a50,#262336 67%)}
+.study .track{display:none}
+.study>.row:first-child{border-bottom:1px solid #9385bc55;padding-bottom:8px;font-size:14px}
+.study>.row:nth-child(3){margin-top:10px}
+.study>.row:nth-child(3)>span{width:39px}
+.study .card{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#box.study .word{font-size:clamp(28px,5dvh,42px);margin:auto 0 16px;padding-top:12px;width:100%}
+#box.study #sound{width:52px;height:52px;color:white;background:#7753c8}
+#box.study #sound.playing{background:#ffda75;color:#342451}
+#sound svg{width:26px;height:26px}
+.study #answers{width:100%;margin-top:12px;display:flex;flex-direction:column;flex:1}
+#box.study .primary{width:100%;margin:auto 0 4px;padding:16px;font-size:16px}
+#box.study .bare{margin:0 auto!important}
+#box.study>.row .bare{margin:0!important}
+.study #answers .row{margin-top:auto}
+.study #answers .row button{flex:1;padding:15px 0;font-size:15px}
+#box.study h2{margin:0 0 10px;font-size:24px}
+.dark .study h2{color:#dac8ff}
+.example{padding:14px;border-radius:14px;background:#eeeafa;margin:auto 0 12px;line-height:1.55}
+.dark .example{background:#1f1c2e}
+.example span{font-size:14px}
+@media(max-height:700px){
+#box.study{padding:9px}
+#box.study .word{margin:0;padding:5px 0}
+#box.study #sound{width:40px;height:40px}
+.study>.row:nth-child(3){margin-top:0}
+.study #answers{margin-top:6px}
+.example{padding:7px;margin-bottom:6px}
+#box.study .primary{padding:11px}
+}
+#box.study .word.long{font-size:clamp(20px,5.4vw,30px);text-wrap:balance}
+.study .card,.study #answers{min-width:0;overflow-wrap:anywhere}
+.study #answers .row{flex-wrap:nowrap}
+.study #answers .row button{min-width:0}
+@media(max-height:740px){
+ #box.study{padding:9px}
+ .study .example{padding:8px;margin-bottom:8px;font-size:15px}
+ #box.study h2{margin-bottom:6px;font-size:19px}
+}
+@media(max-height:620px){
+ #box.study{padding:6px 9px}
+ #box.study .word.long{font-size:18px}
+ #box.study .example{font-size:14px;line-height:1.28;padding:6px;margin-bottom:5px}
+ #box.study .example span{font-size:13px}
+ #box.study h2{font-size:16px;margin:0 0 4px}
+ #box.study .row button.bare{padding:4px}
+ #box.study .row:first-child{padding-bottom:3px}
+ #box.study #answers .row button{padding:11px 0}
+ #box.study #answers{margin-top:3px}
+}
