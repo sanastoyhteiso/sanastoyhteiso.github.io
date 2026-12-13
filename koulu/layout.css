@@ -1,0 +1,169 @@
+:root {
+  --rail:54px;
+  --left:max(12px,env(safe-area-inset-left));
+  --right:max(12px,env(safe-area-inset-right));
+  --line:#9385bc50;
+}
+#app {padding-bottom:calc(var(--rail) + env(safe-area-inset-bottom))}
+#tabs {
+  height:calc(var(--rail) + env(safe-area-inset-bottom));
+  padding:3px max(4px,env(safe-area-inset-right)) calc(3px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));
+  gap:2px;scrollbar-width:none;border-top:1px solid var(--line)
+}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex-basis:60px;height:100%;padding:2px;gap:2px;border-radius:11px}
+#tabs svg{width:19px;height:19px}
+#tabs button:hover{transform:none}
+#box .word,#box h2,#box .grid button{overflow-wrap:anywhere;min-width:0}
+#box .grid button{white-space:normal}
+#box .voiceOption{min-width:0}
+#box.study{margin-bottom:10px}
+#app main{margin:0 auto}
+@media(min-width:700px), (min-width:520px) and (orientation:landscape){
+  :root{--rail:52px}
+  #tabs button{flex-direction:row;gap:8px;max-width:184px;font-size:14px}
+  #tabs{gap:6px}
+  .top, #app main{max-width:1120px;padding-left:max(3vw,var(--left));padding-right:max(3vw,var(--right))}
+  #app main{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+    grid-template-rows:auto auto auto 1fr;column-gap:4%;padding-top:clamp(10px,2vh,24px)
+  }
+  #refresh,#mode,#box{grid-column:1/-1}
+  #refresh{grid-row:1}
+  #progress,#filters{grid-row:2;align-self:center;min-width:0;margin:0}
+  #progress{grid-column:1}
+  #filters{grid-column:2}
+  #filters #topic{flex:1;max-width:none;width:0}
+  #filters button{white-space:nowrap}
+  #mode{grid-row:3;margin:12px 0 0;gap:8px}
+  #box{grid-row:4;min-width:0;align-self:start;margin:16px 0}
+  #box.study,#box:has(.word){align-self:stretch;display:flex;flex-direction:column;padding:clamp(16px,2vw,30px)}
+  #box .card{min-width:0}
+  #box .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #box .grid button{min-height:54px}
+  #box .card:has(.word){flex:1;display:flex;flex-direction:column;justify-content:center}
+  #box .card .word{font-size:clamp(32px,4vw,48px)}
+  #box.study .word.long{font-size:clamp(23px,2.4vw,32px)}
+  #box.study .example{padding:22px;font-size:20px;line-height:1.55}
+  #box.study .example span{display:block;font-size:16px}
+  #box.study .example br{display:none}
+  #box.study .example span{margin-top:8px}
+  #box.study #answers .row{gap:12px}
+  #box.study .bare{padding:10px}
+  #box.study #answers .row button{font-size:16px}
+  #box.study #sound{height:60px;width:60px}
+  #box.study #answers h2{font-size:28px}
+  #box.study>.row:first-child{padding-bottom:12px;font-size:16px}
+  #box .card:has(.word) #answers{min-width:0}
+  #box #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+  #list .pair{min-width:0;font-size:15px}
+}
+@media(min-width:700px) and (orientation:portrait){
+  #app main,.top{max-width:860px}
+  #box.study .word{font-size:clamp(42px,6vw,60px)}
+  #box.study .word.long{font-size:34px}
+  #box.study #answers{max-width:570px}
+  #box.study .example{padding:28px;font-size:23px}
+  #box.study .example span{font-size:18px}
+  #box.study .word{margin-bottom:26px}
+}
+@media(min-width:520px) and (orientation:landscape), (min-width:1000px){
+  #box .card:has(.word){
+    display:grid;grid-template-columns:46% minmax(0,1fr);
+    grid-template-rows:1fr 1fr;align-items:center;justify-items:center;
+    padding:clamp(12px,3vh,36px) 0
+  }
+  #box .card .word{grid-area:1/1/3/2;margin:0;padding:0 6%;text-wrap:balance}
+  #box.study .card .word{grid-row:1;align-self:end;margin:0 0 22px;padding:0 5%}
+  #box.study #sound{grid-area:2/1;align-self:start}
+  #box .card #answers{
+    grid-area:1/2/3/3;width:100%;margin:0;padding-left:clamp(18px,3vw,48px);
+    border-left:1px solid var(--line);display:flex;flex-direction:column;
+    justify-content:center;min-height:80%
+  }
+  #box.study #answers>*{flex:none}
+  #box.study #answers .example{margin:12px 0 24px}
+  #box.study #answers .primary,#box.study #answers .row{margin:0 0 4px}
+  #answers .grid{width:100%;margin:12px 0}
+  #answers .grid button{padding:10px}
+  #answers .voiceOption button{padding:6px}
+  #box .card #answers h2{overflow-wrap:anywhere}
+  #box .card #answers .primary{width:100%}
+}
+@media(min-width:520px) and (orientation:landscape) and (max-height:620px){
+  :root{--rail:44px}
+  #tabs{padding-top:0;padding-bottom:env(safe-area-inset-bottom);gap:2px}
+  #tabs button{font-size:12px;gap:4px}
+  #tabs svg{width:17px;height:17px}
+  #app header{padding:env(safe-area-inset-top) 0 0}
+  .top,#app main{padding-left:var(--left);padding-right:var(--right)}
+  .top{height:42px}
+  .top strong{font-size:22px}
+  .top strong img{width:30px;height:30px}
+  #themeSlot #themeBar{padding:0}
+  #app main{padding-top:4px;column-gap:12px;grid-template-columns:minmax(0, .9fr) minmax(0,1.15fr)}
+  #progress{font-size:12px;gap:3px}
+  #sync{font-size:11px}
+  #filters{gap:5px}
+  #filters>*{font-size:13px;padding:6px 9px;height:36px;border-radius:10px}
+  #mode{margin-top:4px}
+  #mode button{padding:6px;font-size:12px}
+  #box,#box.study,#box:has(.word){margin:5px 0;padding:6px 10px;border-radius:16px}
+  #box:has(.word){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px}
+  #box:has(.word)>.row:first-child{grid-area:1/1;font-size:12px;padding:0;border:0;gap:8px}
+  #box:has(.word)>.row:nth-child(3){grid-area:1/2;margin:0;justify-content:end}
+  #box:has(.word) small{letter-spacing:.5px;font-size:10px;overflow-wrap:anywhere}
+  #box:has(.word) .track,#box.study>.row:nth-child(3)>span{display:none}
+  #box:has(.word) .circle{padding:5px}
+  #box:has(.word) .bare{padding:6px;font-size:12px}
+  #box:has(.word) .card{grid-area:2/1/3/3;padding:4px 0;border-top:1px solid var(--line);margin-top:3px;grid-template-columns:40% minmax(0,1fr)}
+  #box .card .word{font-size:clamp(22px,3.8vw,32px)}
+  #box.study .card .word{margin-bottom:8px}
+  #box.study .card .word.long{font-size:18px}
+  #box.study #sound{width:40px;height:40px}
+  #box .card #answers{padding-left:10px;min-height:0}
+  #box.study #answers .example{font-size:14px;padding:6px;line-height:1.25;margin:4px 0 8px}
+  #box.study #answers .example span{font-size:13px;margin-top:3px}
+  #box.study #answers .primary,#box.study #answers .row button,#box .card #answers .primary{font-size:14px;padding:9px;margin:0}
+  #box.study #answers h2,#box .card #answers h2{font-size:17px;margin:0}
+  #box #answers p{font-size:13px;margin:0}
+  #box #answers .grid{margin:4px 0;gap:4px}
+  #box #answers .grid button{font-size:13px;min-height:36px;padding:5px}
+  #box #answers input{margin:0 0 6px;padding:8px}
+}
+.top{gap:10px}
+#username{position:relative;display:block;min-width:0;margin-left:auto;max-width:45%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:11px 6px}
+#settings{width:min(510px,95vw);max-height:90dvh;text-align:left;padding:20px}
+#settings strong{font:700 21px Arial;letter-spacing:0;min-width:0;overflow-wrap:anywhere}
+#settings button{margin:0;padding:10px 12px}
+#settings .row{gap:8px}
+#settings h2{font-size:19px;margin:12px 0}
+#settings #account{margin:0 0 15px}
+#settings #boardStatus:empty{display:none}
+#scores{overflow-y:auto;max-height:min(38dvh,350px);margin:14px 0}
+.score{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:14px;gap:7px;padding:12px;border-radius:12px}
+.score b{overflow-wrap:anywhere}
+.score progress{width:100%;height:7px;grid-column:1/-1;accent-color:#8861df}
+.self{background:#9367fa26}
+#aliasForm{padding:14px 0;border-block:1px solid var(--line);margin:16px 0}
+#aliasForm .row{margin-top:8px}
+#alias{margin:0;flex:1;padding:10px;font-size:16px}
+@media(max-width:500px){
+ #username{font-size:13px;padding:10px 0}
+ #settings{padding:14px}
+ .score{padding:10px 6px}
+}
+@media(min-width:520px) and (orientation:landscape) and (max-height:360px){
+  #app main{padding-top:2px;column-gap:8px}
+  #app .top{height:36px}
+  #themeBar button{height:32px}
+  #box.study .card .word.long{font-size:16px}
+  #box.study #answers .example,#box.study #answers .example span{font-size:13px;line-height:1.16;margin:2px 0;padding:2px}
+  #box.study #answers h2,#box .card #answers h2{font-size:15px}
+  #box:has(.word){margin:3px 0;padding:2px 8px}
+  #box:has(.word) .card{padding:1px 0;margin-top:1px}
+  #mode{margin-top:2px}
+  #box #answers p{font-size:12px}
+  #box #answers .grid{margin:2px 0}
+  #box #answers .grid button{font-size:12px;padding:3px}
+}

@@ -25,7 +25,7 @@ function start(p=page,t=test){
   test=t
   const names=['Карточки','Тесты','Словарь']
   $('tabs').innerHTML=names.map((n,i)=>`<button class="${i===p?'active':''}" onclick="start(${i})">${icon(paths[i])}${n}</button>`).join('')
-  $('tabs').insertAdjacentHTML('beforeend',`<button onclick="$('editor').showModal()">${icon('M12 3v18M3 12h18')}Добавить</button><button onclick="$('settings').showModal()">${icon('M4 12h1m6 0h1m6 0h1')}Ещё</button>`)
+  $('tabs').insertAdjacentHTML('beforeend',`<button onclick="$('editor').showModal()">${icon('M12 3v18M3 12h18')}Добавить</button><button onclick="openSettings()">${icon('M4 12h1m6 0h1m6 0h1')}Ещё</button>`)
   $('mode').hidden=p!==1
   $('mode').innerHTML=['1 из 4','Да / Нет','Написать'].map((n,i)=>`<button class="${i===t?'active':''}" onclick="start(1,${i})">${n}</button>`).join('')
   $('direction').textContent=side?'RU ⇄ FI':'FI ⇄ RU'
@@ -219,6 +219,7 @@ $('form').onsubmit=e=>{
 }
 function session(user){
   stopAudio()
+  clearProfile()
   profile=null
   $('settings').close()
   ;(user?$('themeSlot'):document.body).prepend($('themeBar'))
@@ -234,6 +235,7 @@ function session(user){
   key='koulu-v1-'+user.uid
   data=JSON.parse(localStorage.getItem(key))||{words:[],repeat:[],stars:[]}
   prepare(user)
+  showName(user)
   $('account').textContent=user.email
   $('topic').selectedIndex=0
   side=0
