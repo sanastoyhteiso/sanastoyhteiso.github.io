@@ -59,3 +59,7 @@ strong img{width:34px;height:34px}
 #progress{margin-bottom:6px;gap:3px}
 #themeBar button{height:36px}
 }
+#app header{position:relative}
+.home{color:inherit;text-decoration:none}
+.home::after{content:"";position:absolute;inset:0}
+#themeSlot{position:relative}
