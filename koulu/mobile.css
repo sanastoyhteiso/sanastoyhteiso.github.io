@@ -70,3 +70,11 @@ body > #themeBar{padding-top:calc(8px + env(safe-area-inset-top,0px))}
 @media(max-width:760px),(max-height:740px){
   #app header{padding-top:calc(7px + env(safe-area-inset-top,0px))}
 }
+.pair .listen, #box .listen{width:40px;height:40px;min-height:40px;flex:none;padding:6px;align-self:center}
+#box .listen.playing{background:#ffda75;color:#342451}
+.voiceOption{display:flex;gap:4px}
+.voiceOption button:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+#answers h2 .listen{display:inline-flex;vertical-align:middle;margin-left:6px}
+@media(max-width:500px){
+#box .grid:has(.voiceOption){grid-template-columns:1fr}
+}

@@ -47,8 +47,18 @@ function reset(){
   index=0
   draw()
 }
-const pair=w=>`<div class="pair"><b>${data.known.includes(w[0])?'<span class="done">✓ </span>':''}${escapeText(w[side])}</b><span>${escapeText(w[1-side])}</span></div>`
+function listenButton(text){
+  const button=document.createElement('button')
+  button.className='listen circle soft'
+  button.setAttribute('aria-label','Прослушать по-фински — '+text)
+  button.innerHTML=icon('M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6M19 6q6 6 0 12')
+  button.dataset.fi=text
+  button.setAttribute('onclick','speak(this,this.dataset.fi)')
+  return button.outerHTML
+}
+const pair=w=>`<div class="pair">${listenButton(w[0])}<b>${data.known.includes(w[0])?'<span class="done">✓ </span>':''}${escapeText(w[side])}</b><span>${escapeText(w[1-side])}</span></div>`
 function search(q){
+  stopAudio()
   $('list').innerHTML=deck.filter(w=>w.slice(0,2).some(v=>v.toLowerCase().includes(q.trim().toLowerCase()))).map(pair).join('')||'Ничего не найдено'
 }
 function draw(){
@@ -92,45 +102,75 @@ function draw(){
   }
   const wrong=[...new Set(shuffle(all.filter(w=>normal(w[side])!==normal(current[side]))).sort((a,b)=>Number(b[2]===current[2])-Number(a[2]===current[2])).map(w=>w[1-side]).filter(v=>normal(v)!==normal(back)))]
   const option=Math.random()<.5?back:wrong[0]
-  a.innerHTML=(test?`<h2>${escapeText(option)}</h2>`:'<p>Выберите перевод</p>')+'<div class="grid"></div>'
+  a.innerHTML=(test?`<h2>${escapeText(option)}${side?listenButton(option):''}</h2>`:'<p>Выберите перевод</p>')+'<div class="grid"></div>'
   const labels=test?['Верно','Неверно']:shuffle([back,...wrong.slice(0,3)])
   labels.forEach((v,i)=>{
     const b=document.createElement('button')
     b.textContent=v
     b.onclick=()=>feedback(test?((option===back)===(i===0)):v===back,v)
-    a.lastChild.append(b)
+    if(side&&!test){
+      const wrap=document.createElement('div')
+      wrap.className='voiceOption'
+      wrap.append(b)
+      wrap.insertAdjacentHTML('beforeend',listenButton(v))
+      a.lastChild.append(wrap)
+    }else a.lastChild.append(b)
   })
 }
 function normal(v){return v.trim().toLowerCase().replace(/ё/g,'е').replace(/[.!?]+$/,'')}
-let utterance,timeout
+let utterance,timeout,player,activeButton
 function stopAudio(){
   clearTimeout(timeout)
   if(utterance){utterance=null;window.speechSynthesis?.cancel()}
-  $('sound')?.classList.remove('playing')
+  if(player){player.pause();player=null}
+  activeButton?.classList.remove('playing')
+  activeButton=null
+  document.querySelector('.voiceError')?.remove()
 }
 window.speechSynthesis?.getVoices()
-function speak(){
+function speak(button=$('sound'),text=current[0]){
   stopAudio()
-  const status=$('soundStatus'), engine=window.speechSynthesis
-  const voices=engine?.getVoices().filter(v=>/^fi[-_]fi$/i.test(v.lang))||[]
-  const voice=voices.find(v=>v.localService)||voices[0]
+  activeButton=button
+  button.classList.add('playing')
   function failed(){
     stopAudio()
-    status.textContent='Нужен финский голос. На iPhone откройте Настройки → Универсальный доступ → Устный контент → Голоса → Финский.'
+    const warning=document.createElement('div')
+    warning.className='muted voiceError'
+    warning.setAttribute('role','status')
+    warning.textContent='Не удалось озвучить. Проверьте интернет или установите финский голос на устройстве.'
+    button.parentElement.after(warning)
   }
-  if(!voice)return failed()
-  const msg=utterance=new SpeechSynthesisUtterance(current[0])
-  msg.voice=voice
-  msg.lang='fi-FI'
-  msg.rate=0.88
-  status.textContent=''
-  $('sound').classList.add('playing')
-  msg.onend=()=>{if(msg===utterance){utterance=null;stopAudio()}}
-  msg.onerror=()=>{if(msg===utterance)failed()}
-  msg.onstart=()=>{if(msg===utterance)clearTimeout(timeout)}
-  timeout=setTimeout(failed,6000)
-  engine.resume()
-  engine.speak(msg)
+  function systemVoice(){
+    const engine=window.speechSynthesis
+    const voices=engine?.getVoices().filter(v=>/^fi([-_]FI)?$/i.test(v.lang))||[]
+    const voice=voices.find(v=>v.localService)||voices[0]
+    if(!voice)return failed()
+    const msg=utterance=new SpeechSynthesisUtterance(text)
+    msg.voice=voice
+    msg.lang='fi-FI'
+    msg.rate=0.88
+    msg.onend=()=>{if(msg===utterance){utterance=null;stopAudio()}}
+    msg.onerror=()=>{if(msg===utterance)failed()}
+    msg.onstart=()=>{if(msg===utterance)clearTimeout(timeout)}
+    timeout=setTimeout(failed,6000)
+    engine.resume()
+    engine.speak(msg)
+  }
+  const id=typeof recordings!=='undefined'&&recordings.get(text)
+  if(!id)return systemVoice()
+  const audio=player=new Audio('finnish/'+id+'.mp3')
+  function fallback(){
+    if(player!==audio)return
+    clearTimeout(timeout)
+    player=null
+    audio.pause()
+    systemVoice()
+  }
+  audio.onended=()=>{if(player===audio)stopAudio()}
+  audio.onerror=fallback
+  audio.onplaying=()=>{if(player===audio)clearTimeout(timeout)}
+  timeout=setTimeout(fallback,10000)
+  audio.play().catch(fallback)
 }
 function star(b){
   const on=b.classList.toggle('yellow')
