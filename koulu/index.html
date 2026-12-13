@@ -1,9 +1,45 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Koulu · Финский для педагогов</title>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" href="logo.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Koulu">
+<meta name="theme-color" content="#faf8f3">
+<title>Koulu · Финский для педагогов</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#faf8f3;color:#302747;font:16px Arial,sans-serif}header{background:white;border-bottom:1px solid #ebe6df}nav,main{max-width:1000px;margin:auto;padding:0 24px}nav,.row,.pair,button{display:flex;align-items:center;gap:12px}nav,.row,.pair{justify-content:space-between}nav{height:82px}strong{font:bold 32px Georgia;letter-spacing:-1px;display:flex;align-items:center;gap:9px}button,select,input{font:600 15px Arial;color:inherit;background:white;border:1px solid #e4dfea;border-radius:14px;padding:14px 19px;min-width:0}button,select{cursor:pointer}button{justify-content:center;transition:.15s}button:hover{filter:brightness(.95);transform:translateY(-1px)}button:disabled{transform:none;cursor:default}nav button,.bare{border:0;background:transparent;color:#716b80}.active,.soft{color:#663ec0;background:#f0ebff}.primary{background:#6944c4;color:white;border-color:transparent}.hero{background:#ede6ff url(school.svg) right bottom/auto 100% no-repeat;border-radius:26px;margin:32px 0 24px;padding:34px 38px}h1{font-size:38px;letter-spacing:-1.4px;margin:9px 0}small{font-size:12px;font-weight:bold;letter-spacing:1.6px;color:#704aba}p{color:#716981;line-height:1.5;margin:6px 0}.panel{background:white;border:1px solid #ebe5de;border-radius:25px;padding:26px 32px;box-shadow:0 6px 20px #49376406;margin:18px 0}svg{width:21px;height:21px;flex:none}.card{text-align:center}.word{font-size:clamp(25px,4vw,44px);letter-spacing:-1px;font-weight:bold;overflow-wrap:anywhere;margin:22px 0 12px}.card .primary{margin:28px auto 6px;padding:16px 32px}.center{justify-content:center;flex-wrap:wrap}.track{background:#f1eef6;height:6px;border-radius:6px;margin:14px 0 24px}.track div{background:#9774ee;height:100%;border-radius:6px}.circle{border-radius:50%;padding:11px}.yellow{color:#be7706;background:#fff3cd}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px auto 8px;max-width:670px}.good{background:#def7e6;color:#216546}.bad{background:#ffe5de;color:#9e342b}.pair{padding:15px 0;border-bottom:1px solid #eee;overflow-wrap:anywhere}.pair>*{flex:1;min-width:0}.pair button{flex:none;padding:6px}input{width:100%;margin:8px 0 16px;font-weight:400}dialog{border:none;border-radius:22px;padding:28px;color:inherit;width:min(420px,95vw)}dialog::backdrop{background:#24194066}main{padding-bottom:50px}select{max-width:55%}#mode{margin-bottom:20px}.muted{color:#746c85;font-size:14px}
 @media(max-width:760px){nav{height:auto;flex-wrap:wrap;padding:12px}nav .row{order:3;width:100%;gap:0}button,select{font-size:14px;padding:12px 10px}nav .row button{flex:1;gap:5px}main{padding:0 12px 30px}.hero{margin:14px 0;padding:22px 16px;background-size:37% auto}.hero p{max-width:62%;font-size:14px}h1{font-size:27px}.panel{padding:18px 14px}.grid{grid-template-columns:1fr}.row{gap:6px}nav svg{width:17px}.bare{padding:8px}.pair{font-size:14px}small{font-size:10px}}
 </style>
-<style>[hidden]{display:none!important}#gate{max-width:880px;margin:6vh auto;padding:16px}</style><div id="gate"><div class="hero"><strong>Koulu</strong><p>Финский для педагогов</p></div><div class="panel card"><h2>Мой личный словарь</h2><p>Войдите через Google, чтобы сохранять свои слова и прогресс в этом браузере.</p><button id="login" class="primary" disabled>Войти через Google</button><p id="status" role="status">Загрузка…</p></div></div><div id="app" hidden><header><nav><strong><svg style="width:39px;height:39px" viewBox="0 0 40 40"><rect width="40" height="40" rx="13" fill="#7047cd"/><path fill="#fff" d="M7 11Q14 10 19 14V31Q13 27 7 28Z"/><path fill="#ffda75" d="M33 11Q26 10 21 14V31Q27 27 33 28Z"/></svg>Koulu</strong><div class="row" id="tabs"></div><button class="primary" onclick="editor.showModal()">＋ Новое слово</button></nav></header>
+<style>[hidden]{display:none!important}#gate{max-width:880px;margin:6vh auto;padding:16px}</style><style>
+.dark{color-scheme:dark}
+.dark body{background:#181622;color:#f6f2ff}
+.dark :is(header,.panel,dialog,button,input,select){background-color:#262336;border-color:#49425f;color:#f6f2ff}
+.dark .hero{background-color:#342a51}
+.dark :is(p,.muted,.bare){color:#cec5df}
+.dark :is(small,.active,.soft){color:#d7c2ff}
+.dark :is(.active,.soft,.track){background-color:#443561}
+.dark .primary{background:#7951d2;color:white}
+.dark .good{background:#164838;color:#b8ffdc}
+.dark .bad{background:#642f3c;color:#ffd2cf}
+.dark .yellow{background:#54411f;color:#ffdc78}
+.dark .pair{border-color:#49425f}
+.themes{display:flex;justify-content:flex-end;gap:6px;max-width:1000px;margin:auto;padding:8px 16px}
+.themes button{padding:7px 12px;font-size:13px}
+.themes [aria-pressed=true]{background:#6841c6;color:white}
+#sound.playing{background:#ffda75;color:#342451}
+#account{overflow-wrap:anywhere;min-width:0}
+</style>
+<div class="themes" role="group" aria-label="Тема оформления"><button onclick="theme('light')">☀ Светлая</button><button onclick="theme('dark')">☾ Тёмная</button></div>
+<script>
+function theme(value){
+ const dark=value==='dark'
+ document.documentElement.classList.toggle('dark',dark)
+ document.querySelectorAll('.themes button').forEach((b,i)=>b.setAttribute('aria-pressed',Boolean(i)===dark))
+ document.querySelector('meta[name=theme-color]').content=dark?'#181622':'#faf8f3'
+ localStorage.setItem('koulu-theme',value)
+}
+theme(localStorage.getItem('koulu-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))
+</script>
+<div id="gate"><div class="hero"><strong><img width="42" height="42" style="border-radius:11px" src="logo.svg" alt="">Koulu</strong><p>Финский для педагогов</p></div><div class="panel card"><h2>Мой личный словарь</h2><p>Войдите через Google, чтобы сохранять свои слова и прогресс в этом браузере.</p><button id="login" class="primary" disabled>Войти через Google</button><p id="status" role="status">Загрузка…</p></div></div><div id="app" hidden><header><nav><strong><img width="42" height="42" style="border-radius:11px" src="logo.svg" alt="">Koulu</strong><div class="row" id="tabs"></div><button class="primary" onclick="editor.showModal()">＋ Новое слово</button></nav></header>
 <main><div class="hero"><small>ФИНСКИЙ ДЛЯ ПЕДАГОГОВ</small><h1 id="title"></h1><p id="subtitle"></p></div><div class="row center" id="mode"></div><div class="row"><select aria-label="Тема" id="topic" onchange="start()"></select><button class="soft" onclick="side=1-side;start()" id="direction"></button></div><section class="panel" id="box"></section><div class="row"><span id="account" class="muted"></span><button onclick="auth.signOut()">Выйти</button></div></main></div>
 <dialog id="editor"><form id="form"><div class="row"><h2>Новое слово</h2><button class="bare" type="button" onclick="editor.close()">✕</button></div><label>По-фински<input required maxlength="100" name="fi"></label><label>По-русски<input required maxlength="100" name="ru"></label><p>Сохранится в разделе «Мои слова» в этом браузере.</p><button class="primary">Добавить в словарь</button></form></dialog>
-<script src="../config.js"></script><script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script><script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script><script src="words.js"></script><script src="app.js"></script></html>
+<script src="../config.js"></script><script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script><script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script><script src="words.js"></script><script src="app.js?v=audio1"></script></html>

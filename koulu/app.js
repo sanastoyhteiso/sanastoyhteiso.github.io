@@ -44,6 +44,7 @@ function search(q){
   $('list').innerHTML=deck.filter(w=>w.slice(0,2).some(v=>v.toLowerCase().includes(q.trim().toLowerCase()))).map(pair).join('')||'Ничего не найдено'
 }
 function draw(){
+  stopAudio()
   const box=$('box')
   if(!deck.length){
     box.innerHTML='<p>Здесь пока нет слов. Выберите другую тему или добавьте слово.</p>'
@@ -66,7 +67,7 @@ function draw(){
   <div class="track"><div style="width:${100*(index+1)/deck.length}%"></div></div>
   <div class="row"><button id="sound" class="circle soft" aria-label="Прослушать" onclick="speak()">${icon('M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6M19 6q6 6 0 12')}</button><small>${current[2].toUpperCase()}</small><button aria-label="Избранное" aria-pressed="${starred}" class="circle ${starred?'yellow':''}" onclick="star(this)">${icon('M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z')}</button></div>
   <div class="card"><div class="word">${front}</div><div id="answers" aria-live="polite"></div></div>`
-  $('sound').disabled=!window.speechSynthesis
+  $('sound').parentElement.insertAdjacentHTML('afterend','<div class="muted" id="soundStatus" role="status"></div>')
   const a=$('answers')
   if(!page){
     a.innerHTML=`<p>${side?'Как это по-фински?':'Как это по-русски?'}</p><button class="primary" onclick="reveal()">Показать перевод</button><button class="bare" style="margin:auto" onclick="mark(false)">Повторить позже →</button>`
@@ -93,11 +94,53 @@ function draw(){
   })
 }
 function normal(v){return v.trim().toLowerCase().replace(/ё/g,'е').replace(/[.!?]+$/,'')}
+let player, utterance, timeout
+function stopAudio(){
+  clearTimeout(timeout)
+  if(player){player.pause();player=null}
+  if(utterance){utterance=null;window.speechSynthesis.cancel()}
+  $('sound')?.classList.remove('playing')
+}
 function speak(){
-  speechSynthesis.cancel()
-  const u=new SpeechSynthesisUtterance(current[side])
-  u.lang=side?'ru-RU':'fi-FI'
-  speechSynthesis.speak(u)
+  stopAudio()
+  const button=$('sound'), status=$('soundStatus')
+  const lang=side?'ru-RU':'fi-FI'
+  status.textContent=''
+  button.classList.add('playing')
+  function failed(){
+    stopAudio()
+    status.textContent='Не удалось воспроизвести звук. Проверьте подключение и наличие голоса '+lang+' на устройстве.'
+  }
+  function synthesize(){
+    const engine=window.speechSynthesis
+    if(!engine||!window.SpeechSynthesisUtterance)return failed()
+    const msg=utterance=new SpeechSynthesisUtterance(current[side])
+    msg.lang=lang
+    msg.rate=0.9
+    const voice=engine.getVoices().find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)))
+    if(voice)msg.voice=voice
+    msg.onend=()=>{if(msg===utterance){utterance=null;stopAudio()}}
+    msg.onerror=()=>{if(msg===utterance)failed()}
+    msg.onstart=()=>clearTimeout(timeout)
+    timeout=setTimeout(failed,6000)
+    engine.resume()
+    engine.speak(msg)
+  }
+  const i=base.indexOf(current)
+  if(i<0)return synthesize()
+  const audio=player=new Audio('audio/'+lang.slice(0,2)+i+'.mp3')
+  function fallback(){
+    if(player!==audio)return
+    clearTimeout(timeout)
+    audio.pause()
+    player=null
+    synthesize()
+  }
+  audio.onended=()=>{if(player===audio)stopAudio()}
+  audio.onerror=fallback
+  audio.onplaying=()=>{if(player===audio)clearTimeout(timeout)}
+  timeout=setTimeout(fallback,8000)
+  audio.play().catch(fallback)
 }
 function update(k,yes){
   data[k]=data[k].filter(v=>v!==current[0])
@@ -134,6 +177,7 @@ $('form').onsubmit=e=>{
   start(2)
 }
 function session(user){
+  stopAudio()
   $('app').hidden=true
   $('editor').close()
   $('form').reset()
