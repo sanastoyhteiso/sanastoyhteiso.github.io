@@ -86,9 +86,9 @@
   }
   function medPair(){return pair(state.medDirection==='auto'&&language()==='ru'?'ru-fi':state.medDirection);}
   function englishWarning(which){var d=which==='all'?'fi-en':direction(which);return d.indexOf('en')<0?'':'<p class="notice">Английские переводы составлены автоматически и могут содержать ошибки. Особенно проверяйте медицинские термины.</p>';}
-  function categoryName(x){var t=window.RS_I18N;return t?t.category(x.cat,x.catRu||x.cat):x.catRu||x.cat||'';}
+  function categoryName(x){var t=window.RS_I18N;var name=t?t.category(x.cat,x.catRu||x.cat):x.catRu||x.cat||'';return name.replace(/Savonia\s+B2:/gi,'B2:');}
   function isExamTopic(id){return /^EXAM(0[1-9]|10)$/.test(String(id||''));}
-  function matchCat(x,id){return id==='all'||(id==='Lääkkeet ja lääkeryhmät'&&!!x.medication)||x.cat===id||(isExamTopic(id)&&Array.isArray(x.examTopics)&&x.examTopics.indexOf(id)>=0);}
+  function matchCat(x,id){return id==='all'||(window.RS_AUDIO_TOPICS&&window.RS_AUDIO_TOPICS.matches(x,id))||(window.RS_MEDICAL_VOCAB&&window.RS_MEDICAL_VOCAB.matches(x.id,id))||(id==='Lääkkeet ja lääkeryhmät'&&!!x.medication)||x.cat===id||(isExamTopic(id)&&Array.isArray(x.examTopics)&&x.examTopics.indexOf(id)>=0);}
   /* RUN-KEMIA-004: Display the atom model inside the existing word explanation,
      not merely as a separate menu link. Supports library/imported Atomi entries. */
   function atomExplanation(x){
@@ -205,9 +205,20 @@
   function ensureDeck(reset){if(reset||!state.deck.length){var items=cardPool(state.reviewLearned?'review':'study').filter(function(x){return !state.sessionSeen[x.id];});shuffle(items);state.deck=items.slice(0,Math.min(state.cardsCount,items.length));state.cardIndex=0;state.flipped=false;}}
   function numberLearned(){var n=0,valid={};allTerms().concat(sharedEnabled()?D.phrases:[]).forEach(function(x){valid[x.id]=1;});Object.keys(state.scores).forEach(function(k){if(valid[k]&&isLearned(k))n++;});return n;}
   function tabsHtml(active,opts,attr){var s='<div class="tabs">';for(var i=0;i<opts.length;i++){s+='<button class="btn '+(opts[i][0]===active?'primary':'white')+'" data-action="'+safe(attr)+'" data-value="'+safe(opts[i][0])+'">'+safe(opts[i][1])+'</button>';}return s+'</div>';}
-  function optionsForCat(){var map={},list=[],i,x,all=allTerms();for(i=0;i<all.length;i++){x=all[i];if(x.cat==='Anatomia: Riveria koe')continue;if(!map[x.cat]){map[x.cat]=1;list.push([x.cat,x.catRu||x.cat]);}}list.sort(function(a,b){return a[1].localeCompare(b[1]);});return list;}
+  function optionsForCat(forDict){
+    var map={},list=[],i,x,all=allTerms(),index=window.RS_AUDIO_TOPICS,extra=sharedEnabled()?(forDict?(state.dictIncludePhrases?D.phrases.concat(D.mediatri||[]):[]):D.phrases):[],pool=all.concat(extra),own={},seen={};
+    (state.userWords||[]).forEach(function(t){own[t.id]=true;});
+    if(index){
+      index.groups.forEach(function(g){var n=pool.filter(function(t){return index.matches(t,g.id);}).length;if(n>=10){map[g.id]=true;list.push([g.id,index.label(g,language())+' ('+n+')']);}});
+    }
+    for(i=0;i<pool.length;i++){x=pool[i];if(!x.cat||map[x.cat]||x.cat==='Anatomia: Riveria koe'||(window.RS_MEDICAL_VOCAB&&/^Terveydenhuollon suomi B[12]$/.test(x.cat)))continue;
+      if(index&&index.map(x.cat)!==x.cat)continue;
+      var matches=pool.filter(function(t){return t.cat===x.cat;});if(!index||matches.length>=10||own[x.id]){map[x.cat]=true;list.push([x.cat,categoryName(x)+' ('+matches.length+')']);}}
+    if(sharedEnabled()&&window.RS_MEDICAL_VOCAB){var g=window.RS_MEDICAL_VOCAB.groups;for(var z=0;z<g.length;z++){if(!g[z].topic&&index)continue;if(!map[g[z].id]){var c=pool.filter(function(t){return window.RS_MEDICAL_VOCAB.matches(t.id,g[z].id);}).length;if(c>=10)list.push([g[z].id,(g[z].level?g[z].level+' · ':'')+(language()==='fi'?g[z].fi:language()==='en'?(g[z].en||g[z].fi):g[z].ru)+' ('+c+')']);}}}
+    list.sort(function(a,b){return a[1].localeCompare(b[1]);});return list;
+  }
   function selectCats(current,id){
-    var cats=optionsForCat(),s='<select id="'+id+'" class="control"><option value="all">Все темы</option>',exam=sharedEnabled()&&D.examTopics||[];
+    var cats=optionsForCat(id==='dict-cat'),s='<select id="'+id+'" class="control"><option value="all">Все темы</option>',exam=sharedEnabled()&&D.examTopics||[];
     if(exam.length){s+='<optgroup label="Riveria · Экзамен: анатомия и физиология">';
       for(var j=0;j<exam.length;j++){
         var t=exam[j];
@@ -216,16 +227,56 @@
       s+='</optgroup>';
     }
     if(allTerms().some(function(x){return !!x.medication;})){s+='<optgroup label="Lääkkeet · Лекарства"><option value="Lääkkeet ja lääkeryhmät"'+(current==='Lääkkeet ja lääkeryhmät'?' selected':'')+'>Lääkkeet ja lääkeryhmät — Лекарства и группы препаратов</option></optgroup>';cats=cats.filter(function(c){return c[0]!=='Lääkkeet ja lääkeryhmät';});}
-    s+='<optgroup label="Остальные словари">';
+    if(current!=='all'&&!isExamTopic(current)&&current!=='Lääkkeet ja lääkeryhmät'&&!cats.some(function(c){return c[0]===current;})){var old=allTerms().filter(function(x){return x.cat===current;})[0];if(old)cats.unshift([current,categoryName(old)]);}
+    s+='<optgroup label="Тематические словари">';
     for(var i=0;i<cats.length;i++)s+='<option value="'+safe(cats[i][0])+'"'+(current===cats[i][0]?' selected':'')+'>'+safe(cats[i][1])+'</option>';
     return s+'</optgroup></select>';
   }
   function metric(){return '<div class="stat-row"><div class="stat"><strong>'+allTerms().length+'</strong><small>терминов</small></div><div class="stat"><strong>'+(sharedEnabled()?D.phrases.length:0)+'</strong><small>общих фраз</small></div><div class="stat"><strong>'+(sharedEnabled()?D.mediatri.length:0)+'</strong><small>записей Mediatri</small></div><div class="stat"><strong>'+numberLearned()+'</strong><small>выучено</small></div></div>';}
   function basePage(title,subtitle){var x=byId('page-title');if(x)x.textContent=title;var y=byId('page-subtitle');if(y)y.textContent=subtitle;}
-  function render(){setStatus();document.querySelectorAll('[data-view]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-view')===state.view || (state.view==='add'||state.view==='backup')&&b.getAttribute('data-view')==='more');});if(state.view==='users'){basePage('Пользователи','Добровольно открытые показатели прогресса.');if(window.RS_COMM)window.RS_COMM.renderUsers(root);}else if(state.view==='libraries'){basePage('Библиотека','Подключай открытые тематические словари.');if(window.RS_COMM)window.RS_COMM.renderLibrary(root);}else if(state.view==='cards')renderCards();else if(state.view==='learned')renderLearned();else if(state.view==='practice')renderQuiz();else if(state.view==='exam')renderMockExam();else if(state.view==='dictionary')renderDict();else if(state.view==='mediatri')renderMediatri();else if(state.view==='add')renderAdd();else if(state.view==='backup')renderBackup();else renderMore();if(window.RS_V3_RELEASE)window.RS_V3_RELEASE.status();}
+  function render(){setStatus();document.querySelectorAll('[data-view]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-view')===state.view || (state.view==='add'||state.view==='backup')&&b.getAttribute('data-view')==='more');});if(state.view==='users'){basePage('Пользователи','Добровольно открытые показатели прогресса.');if(window.RS_COMM)window.RS_COMM.renderUsers(root);}else if(state.view==='libraries'){basePage('Библиотека','Подключай открытые тематические словари.');if(window.RS_COMM)window.RS_COMM.renderLibrary(root);}else if(state.view==='medical-finnish')renderMedicalFinnish();else if(state.view==='cards')renderCards();else if(state.view==='learned')renderLearned();else if(state.view==='practice')renderQuiz();else if(state.view==='exam')renderMockExam();else if(state.view==='dictionary')renderDict();else if(state.view==='mediatri')renderMediatri();else if(state.view==='add')renderAdd();else if(state.view==='backup')renderBackup();else renderMore();if(window.RS_V3_RELEASE)window.RS_V3_RELEASE.status();}
+  /* Separate learning tools: no changes to vocabulary progress, cloud sync or account scopes. */
+  function closeStudyModules(){
+    [window.RS_AUDIO_STUDY,window.RS_GRAMMAR_STUDY].forEach(function(module){
+      try{if(module&&typeof module.close==='function')module.close();}catch(ignore){}
+    });
+  }
+  function openStudyModule(kind,medicalGroup){
+    var family=window.RS_FAMILY,owner=family&&family.uid;
+    if(!owner||(document.body&&document.body.classList.contains('family-locked'))){toast('Сначала войди в аккаунт.');return;}
+    var module=kind==='audio'?window.RS_AUDIO_STUDY:window.RS_GRAMMAR_STUDY;
+    if(!module||typeof module.open!=='function'){toast('Учебный модуль не загрузился.');return;}
+    closeStudyModules();
+    function active(){return !!(window.RS_FAMILY&&window.RS_FAMILY.uid===owner&&!document.body.classList.contains('family-locked'));}
+    function key(k){if(!active()||!/^[-a-zA-Z0-9_.]{1,80}$/.test(String(k)))return null;return family.storageKey('rs_study_'+kind+'_v1_'+k);}
+    var local={get:function(k){try{var id=key(k);return id?JSON.parse(window.localStorage.getItem(id)||'null'):null;}catch(e){return null;}},set:function(k,v){try{var id=key(k);if(!id)return false;window.localStorage.setItem(id,JSON.stringify(v));return true;}catch(e){return false;}}};
+    var terms=allTerms().concat(sharedEnabled()?D.phrases.concat(D.mediatri||[]):[]).filter(function(x){return x&&x.id&&word(x,'fi')&&word(x,'ru');});
+    var mg=medicalGroup||(/^MED-/.test(state.filter)?state.filter:null), medical=window.RS_MEDICAL_VOCAB;
+    if(mg&&medical){terms=terms.filter(function(x){return medical.matches(x.id,mg);});}
+    var level=medical&&mg?medical.level(mg):null;
+    var curriculum=mg&&kind==='grammar'?(window.RS_MEDICAL_FINNISH_LESSONS||[]).filter(function(x){return !level||x.level===level||(x.relatedLevels||[]).indexOf(level)>=0;}).concat((window.RS_GRAMMAR_STUDY.curriculum||[]).filter(function(x){return level!=='B1'||x.level!=='B2';})):null;
+    module.open({terms:terms,personalIds:(state.userWords||[]).map(function(t){return t.id;}),initialCategory:mg?'*':state.filter==='all'?'*':state.filter,learned:isLearned,favorites:state.favorites,locale:language(),storage:local,isActive:active,curriculum:curriculum,allowPublicTracks:sharedEnabled(),initialTrackGroup:mg||'ALL'});
+  }
+  if(typeof MutationObserver!=='undefined'&&document.body){
+    new MutationObserver(function(){if(document.body.classList.contains('family-locked'))closeStudyModules();}).observe(document.body,{attributes:true,attributeFilter:['class']});
+  }
+  var medicalChoice='MED-B1',medicalTopic='';
+  function renderMedicalFinnish(){
+    basePage('Медицинский финский','Термины для самостоятельной практики B1–B2');
+    var med=window.RS_MEDICAL_VOCAB;
+    if(!med||!sharedEnabled()){root.innerHTML='<div class="panel"><p>Для медицинской программы включите общий словарь в настройках аккаунта.</p></div>';return;}
+    var dict=allTerms(),group=medicalTopic||medicalChoice,lang=language(),list=med.groups,visible=dict.filter(function(x){return med.matches(x.id,group);}),known=visible.filter(function(x){return isLearned(x.id);}).length;
+    var h='<div class="panel"><h2>Медицинский финский</h2><p>Один словарь, два уровня. Уже выученные слова сохраняют свой прогресс.</p><div class="form-row"><label class="field"><span>Уровень</span><select id="medical-level" class="control">';
+    [['MED-B1','B1'],['MED-B2','B2'],['MED-ALL','B1 + B2']].forEach(function(x){h+='<option value="'+safe(x[0])+'"'+(x[0]===medicalChoice?' selected':'')+'>'+x[1]+'</option>';});
+    h+='</select></label><label class="field"><span>Тема</span><select id="medical-topic" class="control"><option value="">Все темы</option>';
+    list.forEach(function(x){if(x.topic&&(medicalChoice==='MED-ALL'||x.level===med.level(medicalChoice)))h+='<option value="'+safe(x.id)+'"'+(medicalTopic===x.id?' selected':'')+'>'+safe((medicalChoice==='MED-ALL'?x.level+' · ':'')+(lang==='fi'?x.fi:lang==='en'?(x.en||x.fi):x.ru))+'</option>';});
+    h+='</select></label></div><div class="banner"><b>'+visible.length+' слов и выражений</b><p>Выучено: '+known+' / '+visible.length+'</p></div><div class="btn-row"><button class="btn primary" data-action="medical-cards" data-value="'+safe(group)+'">▣ Карточки</button><button class="btn white" data-action="medical-audio" data-value="'+safe(group)+'">🎧 Аудиообучение</button><button class="btn white" data-action="medical-grammar" data-value="'+safe(group)+'">📘 Упражнения</button></div><p class="hint">Самостоятельная языковая тренировка. Это не официальный курс или медицинская инструкция.</p></div>';
+    root.innerHTML=h;
+  }
   function renderCards(){basePage(state.reviewLearned?'Повторение выученного':'Изучаем слова',state.reviewLearned?'Отдельное повторение по твоему выбору.':'Выученные слова не возвращаются в обычную колоду.');ensureDeck(false);var c=state.deck[state.cardIndex],i,catHtml='',cats=optionsForCat().slice(0,7);for(i=0;i<cats.length;i++){catHtml+='<button class="tag '+(state.filter===cats[i][0]?'chosen':'')+'" data-action="cat-quick" data-value="'+safe(cats[i][0])+'">'+safe(cats[i][1])+'</button>';}
   var s=metric()+englishWarning(state.direction)+'<div class="banner"><b>'+(state.reviewLearned?'Повторение выученных':'Новые слова без повторов')+'</b><p>'+(state.reviewLearned?'Здесь можно освежить выученное. Если слово забылось, нажми «Повторить», чтобы вернуть его в обычное обучение.':'После «Знаю» слово уходит в раздел «Выученные» и не повторяется в обычных карточках. Пропущенные слова вернутся в следующем подходе.')+'</p></div>';
   s+='<div class="panel"><div class="form-row"><label class="field"><span>Тема</span>'+selectCats(state.filter,'cards-cat')+'</label><label class="field"><span>Направление</span>'+directionSelect('cards-dir',state.direction,false,true)+'</label><label class="field"><span>Слова за подход</span><select id="cards-count" class="control"><option value="10"'+(state.cardsCount===10?' selected':'')+'>10</option><option value="20"'+(state.cardsCount===20?' selected':'')+'>20</option><option value="50"'+(state.cardsCount===50?' selected':'')+'>50</option></select></label></div><div class="btn-row"><button class="btn '+(state.latinOnly?'primary':'white')+'" data-action="latin-cards">Ⓛ Латынь / Latina</button><button class="btn white" data-action="reshuffle">↻ Перемешать</button><button class="btn white" data-action="only-favorites">'+(state.extraSearch?'★ Только избранное':'☆ Только избранное')+'</button><button class="btn white" data-view="learned">✓ Выученные ('+numberLearned()+')</button>'+(state.reviewLearned?'<button class="btn primary" data-action="study-mode">К новым словам</button>':'')+'</div></div>';
+  s+='<div class="panel"><div class="btn-row"><button type="button" class="btn primary" data-action="audio-study">🎧 Аудиообучение</button><button type="button" class="btn white" data-action="grammar-study">📘 Грамматика</button></div></div>';
   if(!c){s+='<div class="panel empty"><b>'+(state.reviewLearned?'Повторение завершено':'Подход завершён')+'</b><p>'+(state.reviewLearned?'Выученные слова просмотрены.':'Слова больше не идут по кругу. Если остались трудные или пропущенные, начни новый подход.')+'</p><div class="btn-row"><button class="btn primary" data-action="restart-study">Начать новый подход</button><button class="btn white" data-view="learned">Открыть выученные</button>'+(state.reviewLearned?'<button class="btn white" data-action="study-mode">К новым словам</button>':'')+'</div></div>';}else{
     var languages=pair(state.direction),front=word(c,languages.from),back=word(c,languages.to),score=state.scores[c.id]||{};
     s+='<div class="section-title"><h2>Карточка '+(state.cardIndex+1)+' / '+state.deck.length+'</h2><p>'+safe(categoryName(c))+' · '+(score.correct||0)+' верных</p></div><div class="flashcard"><div class="flash-top"><span>'+safe(c.id)+'</span><button class="star-btn" data-action="favorite" aria-label="В избранное">'+(state.favorites[c.id]?'★':'☆')+'</button></div><div class="flash-term">'+safe(front)+'</div>';
@@ -1111,7 +1162,10 @@
   function copyText(s){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(function(){toast('Скопировано');},function(){fallbackCopy(s);});}else fallbackCopy(s);}
   function fallbackCopy(s){var e=document.createElement('textarea');e.value=s;e.style.position='fixed';e.style.left='-9999px';document.body.appendChild(e);e.select();var ok=false;try{ok=document.execCommand('copy');}catch(ex){}document.body.removeChild(e);toast(ok?'Скопировано':'Выдели и скопируй текст вручную');}
   document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('button'):null;if(!b)return;var v=b.getAttribute('data-view');if(v){nav(v);return;}var action=b.getAttribute('data-action'),choice=b.getAttribute('data-value');if(!action)return;
-    if(action==='open-cloud-panel'){var trigger=byId('cloud-toggle');if(trigger)trigger.click();}
+    if(action==='audio-study'||action==='grammar-study'){openStudyModule(action==='audio-study'?'audio':'grammar');}
+    else if(action==='medical-audio'||action==='medical-grammar'){openStudyModule(action==='medical-audio'?'audio':'grammar',choice);}
+    else if(action==='medical-cards'){state.view='cards';state.filter=choice;state.direction='fi-ru';state.reviewLearned=false;state.extraSearch=false;state.sessionSeen={};state.deck=[];render();window.scrollTo(0,0);}
+    else if(action==='open-cloud-panel'){var trigger=byId('cloud-toggle');if(trigger)trigger.click();}
     else if(action==='heart-open'){heartOpen();}
     else if(action==='mock-export-preserved'){mockExportPreserved();}
     else if(action==='flip'){state.flipped=true;renderCards();}
@@ -1208,7 +1262,7 @@
     else if(action==='export-json'){exportJson();}
     else if(action==='export-tsv'){exportTsv();}
   });
-  document.addEventListener('change',function(e){if(isAddDraftField(e.target))saveAddDraft();var id=e.target.id;if(id==='cards-cat'){state.filter=e.target.value;state.sessionSeen={};ensureDeck(true);renderCards();}else if(id==='quiz-cat'){state.filter=e.target.value;if(state.quizMode==='truefalse'){state.tfQuestion=null;state.tfSeen={};}else if(state.quizMode==='matching'){state.matchQuestion=null;state.matchSeen={};}else if(state.quizMode==='multiselect'){state.multiQuestion=null;state.multiSeen={};}else quizNew();renderQuiz();}else if(id==='cards-dir'){state.direction=e.target.value;state.flipped=false;state.sessionSeen={};ensureDeck(true);renderCards();}else if(id==='mock-dir'){var er=mockInit();if(er.answers.length===0){mockClearDraft();state.mockDirection=e.target.value;state.mockRun=null;state.mockAttemptId=null;mockInit();mockCloudRestart();}else{toast('Направление фиксируется после первого ответа. Для изменения начни новый экзамен.');}renderMockExam();}else if(id==='quiz-dir'){state.quizDirection=e.target.value;if(state.quizMode==='translate'){delete state.examRuns.translate;quizNew();}renderQuiz();}else if(id==='dict-dir'){state.dictDirection=e.target.value;renderDict();}else if(id==='med-dir'){state.medDirection=e.target.value;renderMediatri();}else if(id==='cards-count'){state.cardsCount=Number(e.target.value);state.sessionSeen={};ensureDeck(true);renderCards();}else if(id==='dict-cat'){state.dictFilter=e.target.value;renderDictItems();}else if(id==='dict-phrases'){state.dictIncludePhrases=e.target.checked;renderDictItems();}else if(id==='backup-file'){restoreFile(e.target.files[0]);}else if(id==='family-scope'){if(window.RS_FAMILY)window.RS_FAMILY.setScope(e.target.value);}});
+  document.addEventListener('change',function(e){if(isAddDraftField(e.target))saveAddDraft();var id=e.target.id;if(id==='medical-level'){medicalChoice=e.target.value;medicalTopic='';renderMedicalFinnish();}else if(id==='medical-topic'){medicalTopic=e.target.value;renderMedicalFinnish();}else if(id==='cards-cat'){state.filter=e.target.value;state.sessionSeen={};ensureDeck(true);renderCards();}else if(id==='quiz-cat'){state.filter=e.target.value;if(state.quizMode==='truefalse'){state.tfQuestion=null;state.tfSeen={};}else if(state.quizMode==='matching'){state.matchQuestion=null;state.matchSeen={};}else if(state.quizMode==='multiselect'){state.multiQuestion=null;state.multiSeen={};}else quizNew();renderQuiz();}else if(id==='cards-dir'){state.direction=e.target.value;state.flipped=false;state.sessionSeen={};ensureDeck(true);renderCards();}else if(id==='mock-dir'){var er=mockInit();if(er.answers.length===0){mockClearDraft();state.mockDirection=e.target.value;state.mockRun=null;state.mockAttemptId=null;mockInit();mockCloudRestart();}else{toast('Направление фиксируется после первого ответа. Для изменения начни новый экзамен.');}renderMockExam();}else if(id==='quiz-dir'){state.quizDirection=e.target.value;if(state.quizMode==='translate'){delete state.examRuns.translate;quizNew();}renderQuiz();}else if(id==='dict-dir'){state.dictDirection=e.target.value;renderDict();}else if(id==='med-dir'){state.medDirection=e.target.value;renderMediatri();}else if(id==='cards-count'){state.cardsCount=Number(e.target.value);state.sessionSeen={};ensureDeck(true);renderCards();}else if(id==='dict-cat'){state.dictFilter=e.target.value;renderDictItems();}else if(id==='dict-phrases'){state.dictIncludePhrases=e.target.checked;renderDictItems();}else if(id==='backup-file'){restoreFile(e.target.files[0]);}else if(id==='family-scope'){if(window.RS_FAMILY)window.RS_FAMILY.setScope(e.target.value);}});
   document.addEventListener('input',function(e){if(isAddDraftField(e.target))saveAddDraft();var id=e.target.id;if(id==='learned-search'){state.learnedQuery=e.target.value;renderLearnedItems();}else if(id==='dict-search'){state.dictQuery=e.target.value;renderDictItems();}else if(id==='med-phrase-search'){state.phraseQuery=e.target.value;renderPhraseItems();}else if(id==='heading-search'){state.headingQuery=e.target.value;renderHeadingItems();}else if(id==='draft-input'){state.draft=e.target.value;}else if(id==='scenario-input'){state.scenarioDraft=e.target.value;}});
   document.addEventListener('submit',function(e){
     if(e.target.id==='add-form'){e.preventDefault();saveCustom(e.target);}
@@ -1238,6 +1292,7 @@
     // Resetting a shuffled deck here skips a visible card after Know/Repeat.
     // A real account switch still explicitly requests the full reset.
     if(reset){
+      closeStudyModules();
       state.deck=[];state.sessionSeen={};state.latinOnly=false;state.latinReturnDirection='auto';state.quiz=null;state.examRuns={};state.mockRun=null;state.mockAttemptId=null;state.mockDraftBlocked=false;state.mockCloudSerial++;state.mockCloudStatus='unchecked';state.mockCloudConflict=null;state.mockCloudPending=false;state.mockCloudBusy=false;state.tfQuestion=null;state.matchQuestion=null;state.multiQuestion=null;state.cardIndex=0;state.flipped=false;
       state.view='cards';state.filter='all';state.extraSearch=false;
     }

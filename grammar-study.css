@@ -1,0 +1,12 @@
+.rs-grammar-overlay {position:fixed;top:0;right:0;bottom:0;left:0;z-index:10000;background:rgba(0,0,0,.62);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px;box-sizing:border-box}
+.rs-grammar-panel {max-width:760px;margin:12px auto;background:#fff;color:#17233c;border-radius:12px;padding:16px;box-sizing:border-box;line-height:1.55;font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif}
+.rs-grammar-panel * {box-sizing:border-box}
+.rs-grammar-panel h2,.rs-grammar-panel h3 {line-height:1.4;margin:8px 0}
+.rs-grammar-panel header {display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.rs-grammar-panel button,.rs-grammar-panel input,.rs-grammar-panel select {font-size:16px;min-height:44px;padding:9px 14px;border:1px solid #185d45;border-radius:8px;margin:5px 5px 5px 0;max-width:100%}
+.rs-grammar-panel button {cursor:pointer;background:#185d45;color:#fff;white-space:normal}
+.rs-grammar-panel button:disabled {background:#dce1df;color:#474e4b;cursor:default}
+.rs-grammar-panel input,.rs-grammar-panel select {background:#fff;color:#17233c}
+.rs-grammar-panel button:focus,.rs-grammar-panel select:focus,.rs-grammar-panel input:focus {outline:3px solid #b87500;outline-offset:2px}
+.rs-grammar-card,.rs-grammar-result:not(:empty) {padding:12px;margin:12px 0;border:1px solid #c7d7ce;border-radius:9px;background:#f3faf6}
+@media(max-width:480px){.rs-grammar-overlay{padding:5px}.rs-grammar-panel{margin:4px auto;padding:10px}.rs-grammar-panel button{max-width:100%}}

@@ -21,6 +21,7 @@ test('About uses the same versioned base AND Riveria anatomy source files as the
  assert.equal(examSrc.length,1,'exam vocabulary loaded once');
  assert.ok(index.includes('<script src="'+baseSrc[0]+'"></script>'),'base version must match application exactly');
  assert.ok(index.includes('<script src="'+examSrc[0]+'"></script>'),'exam version must match application exactly');
+ for(const n of ['data-b2.js','medical-study-data.js','v5-vocabulary.js']){const src=scriptSrcs.find(x=>x.startsWith(n+'?v='));assert(src&&index.includes('<script src="'+src+'"></script>'),'same public extension '+n);}
  assert.ok(scriptSrcs.indexOf(baseSrc[0])<scriptSrcs.indexOf(examSrc[0]),'merge requires base loaded first');
  assert.ok(counterScript,'dynamic count script missing');
  assert.ok(!about.includes('1485'),'About must not freeze numeric snapshot of count in markup or JS');
@@ -30,7 +31,8 @@ test('FI/EN/RU counters show actual length after real dataset + exam module is m
  dom.window.eval(base);
  const baseLength=dom.window.RS_DATA.terms.length;
  dom.window.eval(exam);
- const mergedLength=dom.window.RS_DATA.terms.length;
+ for(const n of ['data-b2.js','medical-study-data.js','v5-vocabulary.js'])dom.window.eval(fs.readFileSync(n,'utf8'));
+ const mergedLength=dom.window.RS_DATA.terms.length;assert.equal(mergedLength,2269);
  assert.ok(mergedLength>baseLength,'merged anatomy words must raise the counter above base-only count');
  dom.window.eval(counterScript.textContent);
  const spans=Array.from(document.querySelectorAll('[data-rs-term-count]'));
