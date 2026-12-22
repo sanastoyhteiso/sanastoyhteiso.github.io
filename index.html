@@ -68,6 +68,8 @@
 .rs-i18n-note{font-size:13px;border-left:3px solid #83b8ce;padding:7px 11px;margin:8px 0;color:#446373;background:#f0f8fa}
 
 </style>
+<link rel="stylesheet" href="audio-study.css?v=20261222-1">
+<link rel="stylesheet" href="grammar-study.css?v=20261222-1">
 </head>
 <body class="family-locked">
 <div id="family-gate" class="family-gate" role="dialog" aria-modal="true" aria-labelledby="family-title">
@@ -99,6 +101,9 @@
     <div class="side-intro">Слова для учёбы и работы</div>
     <nav id="side-nav">
       <button class="nav-item active" data-view="cards"><span>▣</span> Карточки</button>
+      <button class="nav-item" data-action="audio-study"><span>🎧</span> Аудиообучение</button>
+      <button class="nav-item" data-view="medical-finnish"><span>✚</span> Медицинский финский</button>
+      <button class="nav-item" data-action="grammar-study"><span>📘</span> Грамматика</button>
       <button class="nav-item" data-view="practice"><span>◈</span> Тесты</button>
       <button class="nav-item" data-view="exam"><span>🎓</span> Экзамен</button>
       <button class="nav-item" data-view="dictionary"><span>▤</span> Словарь</button>
@@ -119,8 +124,8 @@
     <main id="main-content" tabindex="-1">
       <div class="load-box">Открываю базу слов…</div>
     </main>
-    <footer>Sanastoyhteisö 3.0 • Только учебные примеры. Не вводите настоящие данные пациентов.
-      <nav class="rs-info-footer" aria-label="Информация о проекте"><a href="about.html">О проекте</a><a href="privacy.html">Конфиденциальность</a><a href="terms.html">Условия использования</a></nav>
+    <footer>Sanastoyhteisö 3.2 • Только учебные примеры. Не вводите настоящие данные пациентов.
+      <nav class="rs-info-footer" aria-label="Информация о проекте"><a href="about.html">О проекте</a><a href="privacy.html">Конфиденциальность</a><a href="terms.html">Условия использования</a><a href="AUDIO-CREDITS.txt" target="_blank" rel="noopener">Синтетические голоса / Speech credits</a></nav>
     </footer>
   </div>
 </div>
@@ -128,6 +133,9 @@
   <button type="button" id="mobile-nav-prev" class="mobile-nav-arrow" aria-label="Прокрутить меню влево" title="Предыдущие разделы">‹</button>
   <div class="mobile-nav-scroll" id="mobile-nav-scroll" role="group" aria-label="Прокручиваемое меню разделов">
     <button type="button" class="mobile-item active" data-view="cards"><span>▣</span>Карточки</button>
+    <button type="button" class="mobile-item" data-action="audio-study"><span>🎧</span> Аудиообучение</button>
+    <button type="button" class="mobile-item" data-view="medical-finnish"><span>✚</span> Медицинский финский</button>
+    <button type="button" class="mobile-item" data-action="grammar-study"><span>📘</span> Грамматика</button>
     <button type="button" class="mobile-item" data-view="practice"><span>◈</span>Тесты</button>
     <button type="button" class="mobile-item" data-view="exam"><span>🎓</span>Экзамен</button>
     <button type="button" class="mobile-item" data-view="dictionary"><span>▤</span>Словарь</button>
@@ -142,6 +150,11 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="data.js?v=20261125-2"></script>
 <script src="riveria-anatomy-exam.js?v=moodle-run170-1"></script>
+<script src="data-b2.js?v=20261222-1"></script>
+<script src="medical-study-data.js?v=20261222-1"></script>
+<script src="v5-vocabulary.js?v=20261222-1"></script>
+<script src="audio-topics.js?v=20261222-1"></script>
+<script src="medical-lessons.js?v=20261222-1"></script>
 <script src="config.js?v=monitor-live-1"></script>
 <script src="study-diagnostics.js?v=exam-preserve-run167-1"></script>
 <script src="monitoring-client.js?v=run145-e2e-1"></script>
@@ -234,14 +247,19 @@
 <script src="exam-rounds-run155.js?v=latin-run164-v1"></script>
 <script src="mock-exam-run156.js?v=latin-run164-v1"></script>
 <script src="exam-cloud-run161.js?v=cloud-run161-v1"></script>
-<script src="app.js?v=medications-20261125-4"></script>
+<script src="audio-recordings.js?v=20261222-1"></script>
+<script src="audio-study.js?v=20261222-1"></script>
+<script src="grammar-bank.js?v=20261222-1"></script>
+<script src="grammar-recordings.js?v=20261222-1"></script>
+<script src="grammar-study.js?v=20261222-1"></script>
+<script src="app.js?v=study-audio-20261222-1"></script>
 <script src="firestore-quota-guard.js?v=quota-run168-1"></script>
 <script src="community.js?v=quota-run168-1"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="account-settings.js?v=quota-run168-1"></script>
 <script src="mobile-nav.js?v=ios-bottom-anchor-20261123-1"></script>
 <script src="home-refresh.js?v=2.1.3"></script>
-<script src="i18n.js?v=v3-find-actions-20261123-1"></script>
+<script src="i18n.js?v=study-audio-20261222-1"></script>
 <script src="admin-entry.js?v=admin-auth-prod-1"></script>
 <script src="ipad-selects.js?v=ipad12-readable-1"></script>
 <script src="v3-sync-core.js?v=word-edit-20261115-1"></script>

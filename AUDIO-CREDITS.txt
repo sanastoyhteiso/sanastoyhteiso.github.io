@@ -1,0 +1,5 @@
+Synthetic educational speech / Синтетическая учебная речь.
+Finnish: Piper fi_FI-harri-medium, Finnish Single Speaker Speech Dataset (Bryan Park), CC0; rdh base CC0.
+Russian: Piper ru_RU-natasha-medium, SOVA-TTS Natasha dataset (https://dataset.sova.ai/SOVA-TTS/natasha), CC BY 4.0: https://creativecommons.org/licenses/by/4.0/; fine-tuned from hifi_tts_92, Hi-Fi TTS reader Cori Samuel, dataset CC BY 4.0: https://www.openslr.org/109/.
+Original model cards: https://huggingface.co/rhasspy/piper-voices/tree/main/fi/fi_FI/harri/medium and https://huggingface.co/rhasspy/piper-voices/tree/main/ru/ru_RU/natasha/medium.
+The voices are synthetic and not a recording or endorsement by the speakers. Audio was rendered from public dictionary entries, Mediatri practice phrases and grammar examples. Separate recordings are MP3 mono (vocabulary 22.05 kHz at 40 kbps, grammar 16 kHz at 24 kbps); shared text recordings are reused. Personal or newly added private terms use on-device speech only.
